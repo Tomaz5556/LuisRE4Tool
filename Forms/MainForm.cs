@@ -10,8 +10,6 @@ namespace Luisre4.Forms
         private readonly Label lblStatus;
         private readonly System.Windows.Forms.Timer statusTimer;
 
-        private readonly CheatEngineService _cheatService = new();
-
         public MainForm()
         {
             Text = "Luis Tool";
