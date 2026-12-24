@@ -4,14 +4,14 @@ using System.Text.Json;
 
 namespace Luisre4.Services
 {
-    public class CheatAddress
+    public class SpawnAddress
     {
         public string Label { get; set; } = string.Empty;
         public long Address { get; set; }
         public byte[] Values { get; set; } = [];
     }
 
-    public class CheatEngineService
+    public class SpawnService
     {
         // Endereços do identificador esl.CT (ficam no código)
         public const long EslNumberAddress = 0x03404B79;
@@ -33,7 +33,7 @@ namespace Luisre4.Services
             return MemoryService.ReadByte(hProc, ModoOpcaoAddress);
         }
 
-        private static List<CheatAddress> LoadJsonList(string fileName)
+        private static List<SpawnAddress> LoadJsonList(string fileName)
         {
             var assembly = Assembly.GetExecutingAssembly();
             string resourceName = $"Luisre4.Data.{fileName}";
@@ -46,7 +46,7 @@ namespace Luisre4.Services
             string json = reader.ReadToEnd();
 
             List<JsonAddress>? items = JsonSerializer.Deserialize<List<JsonAddress>>(json, SerializerOptions);
-            List<CheatAddress> list = [];
+            List<SpawnAddress> list = [];
 
             if (items != null)
             {
@@ -69,7 +69,7 @@ namespace Luisre4.Services
                         }
                     }
 
-                    list.Add(new CheatAddress
+                    list.Add(new SpawnAddress
                     {
                         Label = item.Label ?? string.Empty,
                         Address = addr,
@@ -81,7 +81,7 @@ namespace Luisre4.Services
             return list;
         }
 
-        public static List<CheatAddress>? SelectList(byte eslNumber, byte modoOpcao)
+        public static List<SpawnAddress>? SelectList(byte eslNumber, byte modoOpcao)
         {
             // modoopcao = 03
             if (modoOpcao == 0x03)

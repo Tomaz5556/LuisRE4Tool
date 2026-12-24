@@ -9,6 +9,8 @@ namespace Luisre4.Forms
         private readonly Button btnCancelar;
         private readonly Label lblStatus;
         private readonly System.Windows.Forms.Timer statusTimer;
+        private readonly System.Windows.Forms.Timer _monitorTimer;
+        private bool _monitoring = false;
 
         public MainForm()
         {
@@ -87,7 +89,8 @@ namespace Luisre4.Forms
                 Width = 120,
                 Height = 32,
                 BackColor = Color.FromArgb(255, 255, 255),
-                FlatStyle = FlatStyle.Flat
+                FlatStyle = FlatStyle.Flat,
+                Enabled = false
             };
             btnCancelar.FlatAppearance.BorderColor = Color.Black;
             btnCancelar.FlatAppearance.BorderSize = 1;
@@ -117,6 +120,12 @@ namespace Luisre4.Forms
                 statusTimer.Stop();
                 lblStatus.Text = string.Empty;
             };
+
+            _monitorTimer = new System.Windows.Forms.Timer
+            {
+                Interval = 1000
+            };
+            _monitorTimer.Tick += MonitorTimer_Tick;
         }
 
         private void ShowStatus(string message)
@@ -126,8 +135,14 @@ namespace Luisre4.Forms
             statusTimer.Start();
         }
 
-        private async void BtnInjetar_Click(object sender, EventArgs e)
+        private void BtnInjetar_Click(object sender, EventArgs e)
         {
+            if (_monitoring)
+            {
+                ShowStatus(StatusMessages.JaInjetando);
+                return;
+            }
+
             string executableName = Path.GetFileName(txtGameName.Text.Trim());
             string processName = Path.GetFileNameWithoutExtension(executableName);
             if (string.IsNullOrWhiteSpace(processName))
@@ -148,55 +163,71 @@ namespace Luisre4.Forms
                 ShowStatus(StatusMessages.ErroAbrirAdmin);
                 return;
             }
+            MemoryService.Close(hProc);
+
+            _monitoring = true;
+            btnInjetar.Enabled = false;
+            btnCancelar.Enabled = true;
+            _monitorTimer.Start();
+            ShowStatus(StatusMessages.InjecaoAtiva);
+        }
+
+        private void BtnCancelar_Click(object sender, EventArgs e)
+        {
+            _monitoring = false;
+            _monitorTimer.Stop();
+            btnInjetar.Enabled = true;
+            btnCancelar.Enabled = false;
+            ShowStatus(StatusMessages.CancelarSemFuncao);
+        }
+
+        private void MonitorTimer_Tick(object sender, EventArgs e)
+        {
+            string executableName = Path.GetFileName(txtGameName.Text.Trim());
+            string processName = Path.GetFileNameWithoutExtension(executableName);
+            if (string.IsNullOrWhiteSpace(processName))
+            {
+                return;
+            }
+
+            if (!MemoryService.TryGetGameProcessId(processName, out int pid))
+            {
+                // Jogo fechou ou não está mais em execução.
+                return;
+            }
+
+            IntPtr hProc = MemoryService.Open(MemoryService.ProcessAllAccess, false, pid);
+            if (hProc == IntPtr.Zero)
+            {
+                return;
+            }
 
             try
             {
-                ShowStatus(StatusMessages.Injetando);
-
-                byte? eslNumber = CheatEngineService.ReadEslNumber(hProc);
-                byte? modoOpcao = CheatEngineService.ReadModoOpcao(hProc);
+                byte? eslNumber = SpawnService.ReadEslNumber(hProc);
+                byte? modoOpcao = SpawnService.ReadModoOpcao(hProc);
 
                 if (eslNumber == null || modoOpcao == null)
                 {
-                    ShowStatus(StatusMessages.CondicaoNaoAtendida);
                     return;
                 }
 
-                List<CheatAddress> lista = CheatEngineService.SelectList(eslNumber.Value, modoOpcao.Value);
+                List<SpawnAddress> lista = SpawnService.SelectList(eslNumber.Value, modoOpcao.Value);
                 if (lista == null || lista.Count == 0)
                 {
-                    ShowStatus(StatusMessages.CondicaoNaoAtendida);
+                    // Combinação inválida: não faz nada, não escreve nada.
                     return;
                 }
 
-                bool allOk = true;
                 foreach (var addr in lista)
                 {
-                    bool ok = MemoryService.Write(hProc, new IntPtr(addr.Address), addr.Values, addr.Values.Length, out _);
-                    if (!ok)
-                    {
-                        allOk = false;
-                    }
-                }
-
-                if (allOk)
-                {
-                    ShowStatus(StatusMessages.InjecaoConcluida);
-                }
-                else
-                {
-                    ShowStatus(StatusMessages.InjecaoFalhou);
+                    MemoryService.Write(hProc, new IntPtr(addr.Address), addr.Values, addr.Values.Length, out _);
                 }
             }
             finally
             {
                 MemoryService.Close(hProc);
             }
-        }
-
-        private void BtnCancelar_Click(object sender, EventArgs e)
-        {
-            ShowStatus(StatusMessages.CancelarSemFuncao);
         }
     }
 }
