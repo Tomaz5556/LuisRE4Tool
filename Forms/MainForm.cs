@@ -10,14 +10,14 @@ namespace Luisre4.Forms
         private readonly Label lblStatus;
         private readonly System.Windows.Forms.Timer statusTimer;
         private readonly System.Windows.Forms.Timer _monitorTimer;
-        private bool _monitoring = false;
+        private bool _InjecaoFeita = false;
 
         public MainForm()
         {
             Text = "Luis Tool - RE4 2007 - feito por tomazm";
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-            Width = 420;
-            Height = 300;
+            Width = 400;
+            Height = 220;
             MaximizeBox = false;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             StartPosition = FormStartPosition.CenterScreen;
@@ -35,7 +35,7 @@ namespace Luisre4.Forms
                 Width = 360,
                 Height = 36,
                 Top = 20,
-                Left = 30
+                Left = 20
             };
             panel.Controls.Add(gameNamePanel);
 
@@ -62,15 +62,15 @@ namespace Luisre4.Forms
                 Width = 360,
                 Height = 40,
                 Top = 70,
-                Left = 30
+                Left = 20
             };
             panel.Controls.Add(buttonPanel);
 
             btnInjetar = new Button
             {
                 Text = "Injetar",
-                Left = 0,
-                Top = 6,
+                Left = 50,
+                Top = 4,
                 Width = 120,
                 Height = 32,
                 BackColor = Color.FromArgb(255, 255, 255),
@@ -84,8 +84,8 @@ namespace Luisre4.Forms
             btnCancelar = new Button
             {
                 Text = "Cancelar",
-                Left = 140,
-                Top = 6,
+                Left = 190,
+                Top = 4,
                 Width = 120,
                 Height = 32,
                 BackColor = Color.FromArgb(255, 255, 255),
@@ -99,15 +99,15 @@ namespace Luisre4.Forms
 
             lblStatus = new Label
             {
-                Text = "Feito! Se não funcionar, reinicie a fase!",
-                Left = 30,
+                Text = "Clique em Injetar para colocar o Luis de parceiro no jogo!",
+                Left = 20,
                 Top = 130,
                 Width = 360,
                 Height = 30,
                 AutoSize = false,
                 Padding = new Padding(8, 0, 8, 0),
                 TextAlign = ContentAlignment.MiddleCenter,
-                Font = new Font("Consolas", 10)
+                Font = new Font("Consolas", 9)
             };
             panel.Controls.Add(lblStatus);
 
@@ -137,12 +137,6 @@ namespace Luisre4.Forms
 
         private void BtnInjetar_Click(object sender, EventArgs e)
         {
-            if (_monitoring)
-            {
-                ShowStatus(StatusMessages.JaInjetando);
-                return;
-            }
-
             string executableName = Path.GetFileName(txtGameName.Text.Trim());
             string processName = Path.GetFileNameWithoutExtension(executableName);
             if (string.IsNullOrWhiteSpace(processName))
@@ -165,7 +159,7 @@ namespace Luisre4.Forms
             }
             MemoryService.Close(hProc);
 
-            _monitoring = true;
+            _InjecaoFeita = false;
             btnInjetar.Enabled = false;
             btnCancelar.Enabled = true;
             _monitorTimer.Start();
@@ -174,7 +168,6 @@ namespace Luisre4.Forms
 
         private void BtnCancelar_Click(object sender, EventArgs e)
         {
-            _monitoring = false;
             _monitorTimer.Stop();
             btnInjetar.Enabled = true;
             btnCancelar.Enabled = false;
@@ -229,6 +222,13 @@ namespace Luisre4.Forms
                 MemoryService.Write(hProc, new IntPtr(SpawnService.SwapperAddress), swapperValues, swapperValues.Length, out _);
                 byte[] ignoreDoorValues = SpawnService.GetIgnoreDoorValues();
                 MemoryService.Write(hProc, new IntPtr(SpawnService.IgnoreDoorAddress), ignoreDoorValues, ignoreDoorValues.Length, out _);
+
+                if (!_InjecaoFeita)
+                {
+                    _InjecaoFeita = true;
+                    lblStatus.Text = StatusMessages.InjecaoConcluida;
+                    statusTimer.Start();
+                }
             }
             finally
             {

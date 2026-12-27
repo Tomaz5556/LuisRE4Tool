@@ -7,6 +7,6 @@ namespace Luisre4.Forms
         public const string ErroAbrirAdmin = "Erro ao abrir. Abra a ferramenta no modo administrador!";
         public const string CancelarSemFuncao = "Cancelando...";
         public const string InjecaoAtiva = "Injetando na memória do jogo...";
-        public const string JaInjetando = "A injeção já está ativa!";
+        public const string InjecaoConcluida = "Feito! Se não funcionar, reinicie a fase!";
     }
 }
