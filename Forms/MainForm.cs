@@ -14,7 +14,7 @@ namespace Luisre4.Forms
 
         public MainForm()
         {
-            Text = "Luis Tool";
+            Text = "Luis Tool - RE4 2007 - feito por tomazm";
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             Width = 420;
             Height = 300;
@@ -99,7 +99,7 @@ namespace Luisre4.Forms
 
             lblStatus = new Label
             {
-                Text = "Pronto.",
+                Text = "Feito! Se não funcionar, reinicie a fase!",
                 Left = 30,
                 Top = 130,
                 Width = 360,
