@@ -162,16 +162,37 @@ namespace Luisre4.Forms
             _InjecaoFeita = false;
             btnInjetar.Enabled = false;
             btnCancelar.Enabled = true;
+            lblStatus.Text = StatusMessages.InjecaoAtiva;
             _monitorTimer.Start();
-            ShowStatus(StatusMessages.InjecaoAtiva);
         }
 
         private void BtnCancelar_Click(object sender, EventArgs e)
         {
+            string executableName = Path.GetFileName(txtGameName.Text.Trim());
+            string processName = Path.GetFileNameWithoutExtension(executableName);
+            if (!string.IsNullOrWhiteSpace(processName))
+            {
+                if (MemoryService.TryGetGameProcessId(processName, out int pid))
+                {
+                    IntPtr hProc = MemoryService.Open(MemoryService.ProcessAllAccess, false, pid);
+                    if (hProc != IntPtr.Zero)
+                    {
+                        try
+                        {
+                            SpawnService.RestoreOriginalValues(hProc);
+                        }
+                        finally
+                        {
+                            MemoryService.Close(hProc);
+                        }
+                    }
+                }
+            }
             _monitorTimer.Stop();
             btnInjetar.Enabled = true;
             btnCancelar.Enabled = false;
-            ShowStatus(StatusMessages.CancelarSemFuncao);
+            _InjecaoFeita = false;
+            ShowStatus(StatusMessages.InjecaoCancelar);
         }
 
         private void MonitorTimer_Tick(object sender, EventArgs e)
@@ -226,8 +247,7 @@ namespace Luisre4.Forms
                 if (!_InjecaoFeita)
                 {
                     _InjecaoFeita = true;
-                    lblStatus.Text = StatusMessages.InjecaoConcluida;
-                    statusTimer.Start();
+                    ShowStatus(StatusMessages.InjecaoConcluida);
                 }
             }
             finally

@@ -185,6 +185,25 @@ namespace Luisre4.Services
             return [0xE9, 0xBE, 0x00, 0x00, 0x00, 0x90];
         }
 
+        // Valores originais do jogo para restaurar ao cancelar
+        public static byte[] GetSwapperOriginalValues()
+        {
+            return [0x74, 0x19];
+        }
+        public static byte[] GetIgnoreDoorOriginalValues()
+        {
+            return [0x0F, 0x85, 0xBD, 0x00, 0x00, 0x00];
+        }
+
+        public static void RestoreOriginalValues(IntPtr hProc)
+        {
+            byte[] swapperOriginal = GetSwapperOriginalValues();
+            MemoryService.Write(hProc, new IntPtr(SwapperAddress), swapperOriginal, swapperOriginal.Length, out _);
+
+            byte[] ignoreDoorOriginal = GetIgnoreDoorOriginalValues();
+            MemoryService.Write(hProc, new IntPtr(IgnoreDoorAddress), ignoreDoorOriginal, ignoreDoorOriginal.Length, out _);
+        }
+
         private sealed class JsonAddress
         {
             public string? Label { get; set; }
