@@ -37,6 +37,13 @@ namespace Luisre4.Services
             return buf[0];
         }
 
+        public static ushort ReadUInt16(IntPtr hProc, long address)
+        {
+            byte[] buf = new byte[2];
+            Read(hProc, new IntPtr(address), buf, 2, out _);
+            return BitConverter.ToUInt16(buf, 0);
+        }
+
         public static bool TryGetGameProcessId(string processName, out int pid)
         {
             pid = 0;

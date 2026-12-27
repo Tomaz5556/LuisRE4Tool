@@ -13,11 +13,13 @@ namespace Luisre4.Services
 
     public class SpawnService
     {
-        // Endereços do identificador esl.CT (ficam no código)
         public const long EslNumberAddress = 0x03404B79;
         public const long ModoOpcaoAddress = 0x03404B68;
+        public const long CapNumberAddress = 0x03404B63;
+        public const long SwapperAddress = 0x006F404C;
+        public const long IgnoreDoorAddress = 0x0609ABFE;
+        public const long StageNumberAddress = 0x03404B5C;
 
-        // Endereços de controle (placeholders - endereços reais carregados dos JSONs)
         private static readonly JsonSerializerOptions SerializerOptions = new()
         {
             PropertyNameCaseInsensitive = true
@@ -31,6 +33,16 @@ namespace Luisre4.Services
         public static byte ReadModoOpcao(IntPtr hProc)
         {
             return MemoryService.ReadByte(hProc, ModoOpcaoAddress);
+        }
+
+        public static byte ReadCapNumber(IntPtr hProc)
+        {
+            return MemoryService.ReadByte(hProc, CapNumberAddress);
+        }
+
+        public static ushort ReadStageNumber(IntPtr hProc)
+        {
+            return MemoryService.ReadUInt16(hProc, StageNumberAddress);
         }
 
         private static List<SpawnAddress> LoadJsonList(string fileName)
@@ -77,14 +89,12 @@ namespace Luisre4.Services
                     });
                 }
             }
-
             return list;
         }
 
         public static List<SpawnAddress>? SelectList(byte eslNumber, byte modoOpcao)
         {
-            // modoopcao = 03
-            if (modoOpcao == 0x03)
+            if (modoOpcao == 0x03) // modoopcao = 03 (Modo História: Normal ou Separate Ways)
             {
                 if (new byte[] { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07 }.Contains(eslNumber))
                 {
@@ -93,7 +103,6 @@ namespace Luisre4.Services
                 }
                 if (new byte[] { 0x0D, 0x0E, 0x0F, 0x10, 0x11 }.Contains(eslNumber))
                 {
-                    // omake03 até omake07
                     int index = eslNumber - 0x0D;
                     string[] omakeFiles = ["omake03.json", "omake04.json", "omake05.json", "omake06.json", "omake07.json"];
                     if (index >= 0 && index < omakeFiles.Length)
@@ -104,9 +113,7 @@ namespace Luisre4.Services
                 }
                 return null;
             }
-
-            // modoopcao = 02 (eslnumber 00-07)
-            if (modoOpcao == 0x02)
+            if (modoOpcao == 0x02) // modoopcao = 02 (Modo História: Fácil)
             {
                 if (new byte[] { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07 }.Contains(eslNumber))
                 {
@@ -115,9 +122,7 @@ namespace Luisre4.Services
                 }
                 return null;
             }
-
-            // modoopcao = 0A (eslnumber 00-07)
-            if (modoOpcao == 0x0A)
+            if (modoOpcao == 0x0A) // modoopcao = 0A (Modo História: Profissional)
             {
                 if (new byte[] { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07 }.Contains(eslNumber))
                 {
@@ -126,9 +131,7 @@ namespace Luisre4.Services
                 }
                 return null;
             }
-
-            // modoopcao = 04
-            if (modoOpcao == 0x04)
+            if (modoOpcao == 0x04) // modoopcao = 04 (Assigment Ada ou Mercenários: Ilha e Waterworld)
             {
                 if (eslNumber == 0x0A)
                 {
@@ -140,9 +143,7 @@ namespace Luisre4.Services
                 }
                 return null;
             }
-
-            // modoopcao = 05 (eslnumber 0B)
-            if (modoOpcao == 0x05)
+            if (modoOpcao == 0x05) // modoopcao = 05 (Mercenários: Vila e Castelo)
             {
                 if (eslNumber == 0x0B)
                 {
@@ -150,9 +151,38 @@ namespace Luisre4.Services
                 }
                 return null;
             }
-
-            // outro caso: não faz nada
             return null;
+        }
+
+        public static List<SpawnAddress> FilterByCapNumber(List<SpawnAddress> lista, byte capNumber)
+        {
+            List<SpawnAddress> listaFiltrada = [];
+            foreach (var addr in lista)
+            {
+                // Pular a injeção do r113 se o capitulo não for o 2-2 para evitar que a Ashley apareça antes
+                if (addr.Label == "r113" && capNumber >= 0x00 && capNumber <= 0x03)
+                {
+                    continue;
+                }
+                listaFiltrada.Add(addr);
+            }
+            return listaFiltrada;
+        }
+        
+        public static byte[] GetSwapperValues(byte capNumber, ushort stageNumber)
+        {
+            // Trocar o Luis pela Ashley no r30c (5-1) e r333
+            if (capNumber == 0x0E || stageNumber == 0x0333)
+            {
+                return [0x74, 0x19];
+            }
+            return [0xEB, 0x0E];
+        }
+        
+        // Permite avançar de fase sem Ashley por perto
+        public static byte[] GetIgnoreDoorValues()
+        {
+            return [0xE9, 0xBE, 0x00, 0x00, 0x00, 0x90];
         }
 
         private sealed class JsonAddress

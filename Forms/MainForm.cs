@@ -192,7 +192,6 @@ namespace Luisre4.Forms
 
             if (!MemoryService.TryGetGameProcessId(processName, out int pid))
             {
-                // Jogo fechou ou não está mais em execução.
                 return;
             }
 
@@ -206,8 +205,10 @@ namespace Luisre4.Forms
             {
                 byte? eslNumber = SpawnService.ReadEslNumber(hProc);
                 byte? modoOpcao = SpawnService.ReadModoOpcao(hProc);
+                byte? capNumber = SpawnService.ReadCapNumber(hProc);
+                ushort? stageNumber = SpawnService.ReadStageNumber(hProc);
 
-                if (eslNumber == null || modoOpcao == null)
+                if (eslNumber == null || modoOpcao == null || capNumber == null || stageNumber == null)
                 {
                     return;
                 }
@@ -215,14 +216,19 @@ namespace Luisre4.Forms
                 List<SpawnAddress> lista = SpawnService.SelectList(eslNumber.Value, modoOpcao.Value);
                 if (lista == null || lista.Count == 0)
                 {
-                    // Combinação inválida: não faz nada, não escreve nada.
                     return;
                 }
+                lista = SpawnService.FilterByCapNumber(lista, capNumber.Value);
 
                 foreach (var addr in lista)
                 {
                     MemoryService.Write(hProc, new IntPtr(addr.Address), addr.Values, addr.Values.Length, out _);
                 }
+
+                byte[] swapperValues = SpawnService.GetSwapperValues(capNumber.Value, stageNumber.Value);
+                MemoryService.Write(hProc, new IntPtr(SpawnService.SwapperAddress), swapperValues, swapperValues.Length, out _);
+                byte[] ignoreDoorValues = SpawnService.GetIgnoreDoorValues();
+                MemoryService.Write(hProc, new IntPtr(SpawnService.IgnoreDoorAddress), ignoreDoorValues, ignoreDoorValues.Length, out _);
             }
             finally
             {
