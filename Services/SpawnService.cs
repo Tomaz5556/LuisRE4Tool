@@ -14,7 +14,6 @@ namespace Luisre4.Services
     public class SpawnService
     {
         public const long EslNumberAddress = 0x03404B79;
-        public const long ModoOpcaoAddress = 0x03404B68;
         public const long CapNumberAddress = 0x03404B63;
         public const long SwapperAddress = 0x006F404C;
         public const long IgnoreDoorAddress = 0x0609ABFE;
@@ -28,11 +27,6 @@ namespace Luisre4.Services
         public static byte ReadEslNumber(IntPtr hProc)
         {
             return MemoryService.ReadByte(hProc, EslNumberAddress);
-        }
-
-        public static byte ReadModoOpcao(IntPtr hProc)
-        {
-            return MemoryService.ReadByte(hProc, ModoOpcaoAddress);
         }
 
         public static byte ReadCapNumber(IntPtr hProc)
@@ -92,66 +86,33 @@ namespace Luisre4.Services
             return list;
         }
 
-        public static List<SpawnAddress>? SelectList(byte eslNumber, byte modoOpcao)
+        public static List<SpawnAddress>? SelectList(byte eslNumber)
         {
-            if (modoOpcao == 0x03) // modoopcao = 03 (Modo História: Normal ou Separate Ways)
+            string? fileName = eslNumber switch
             {
-                if (new byte[] { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07 }.Contains(eslNumber))
-                {
-                    string fileName = $"emleon{eslNumber:X2}.json";
-                    return LoadJsonList(fileName);
-                }
-                if (new byte[] { 0x0D, 0x0E, 0x0F, 0x10, 0x11 }.Contains(eslNumber))
-                {
-                    int index = eslNumber - 0x0D;
-                    string[] omakeFiles = ["omake03.json", "omake04.json", "omake05.json", "omake06.json", "omake07.json"];
-                    if (index >= 0 && index < omakeFiles.Length)
-                    {
-                        return LoadJsonList(omakeFiles[index]);
-                    }
-                    return null;
-                }
+                0x00 => "emleon00.json",
+                0x01 => "emleon01.json",
+                0x02 => "emleon02.json",
+                0x03 => "emleon03.json",
+                0x04 => "emleon04.json",
+                0x05 => "emleon05.json",
+                0x06 => "emleon06.json",
+                0x07 => "emleon07.json",
+                0x0A => "omake00.json",
+                0x0B => "omake01.json",
+                0x0C => "omake02.json",
+                0x0D => "omake03.json",
+                0x0E => "omake04.json",
+                0x0F => "omake05.json",
+                0x10 => "omake06.json",
+                0x11 => "omake07.json",
+                _    => null
+            };
+            if (fileName == null)
+            {
                 return null;
             }
-            if (modoOpcao == 0x02) // modoopcao = 02 (Modo História: Fácil)
-            {
-                if (new byte[] { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07 }.Contains(eslNumber))
-                {
-                    string fileName = $"emleon{eslNumber:X2}.json";
-                    return LoadJsonList(fileName);
-                }
-                return null;
-            }
-            if (modoOpcao == 0x0A) // modoopcao = 0A (Modo História: Profissional)
-            {
-                if (new byte[] { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07 }.Contains(eslNumber))
-                {
-                    string fileName = $"emleon{eslNumber:X2}.json";
-                    return LoadJsonList(fileName);
-                }
-                return null;
-            }
-            if (modoOpcao == 0x04) // modoopcao = 04 (Assigment Ada ou Mercenários: Ilha e Waterworld)
-            {
-                if (eslNumber == 0x0A)
-                {
-                    return LoadJsonList("omake00.json");
-                }
-                if (eslNumber == 0x0C)
-                {
-                    return LoadJsonList("omake02.json");
-                }
-                return null;
-            }
-            if (modoOpcao == 0x05) // modoopcao = 05 (Mercenários: Vila e Castelo)
-            {
-                if (eslNumber == 0x0B)
-                {
-                    return LoadJsonList("omake01.json");
-                }
-                return null;
-            }
-            return null;
+            return LoadJsonList(fileName);
         }
 
         public static List<SpawnAddress> FilterByCapNumber(List<SpawnAddress> lista, byte capNumber)

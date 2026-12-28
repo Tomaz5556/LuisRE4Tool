@@ -218,16 +218,15 @@ namespace Luisre4.Forms
             try
             {
                 byte? eslNumber = SpawnService.ReadEslNumber(hProc);
-                byte? modoOpcao = SpawnService.ReadModoOpcao(hProc);
                 byte? capNumber = SpawnService.ReadCapNumber(hProc);
                 ushort? stageNumber = SpawnService.ReadStageNumber(hProc);
 
-                if (eslNumber == null || modoOpcao == null || capNumber == null || stageNumber == null)
+                if (eslNumber == null || capNumber == null || stageNumber == null)
                 {
                     return;
                 }
 
-                List<SpawnAddress> lista = SpawnService.SelectList(eslNumber.Value, modoOpcao.Value);
+                List<SpawnAddress> lista = SpawnService.SelectList(eslNumber.Value);
                 if (lista == null || lista.Count == 0)
                 {
                     return;
