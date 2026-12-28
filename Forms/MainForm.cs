@@ -242,6 +242,8 @@ namespace Luisre4.Forms
                 MemoryService.Write(hProc, new IntPtr(SpawnService.SwapperAddress), swapperValues, swapperValues.Length, out _);
                 byte[] ignoreDoorValues = SpawnService.GetIgnoreDoorValues();
                 MemoryService.Write(hProc, new IntPtr(SpawnService.IgnoreDoorAddress), ignoreDoorValues, ignoreDoorValues.Length, out _);
+                byte[] removeEnemiesValues = SpawnService.GetRemoveEnemiesr106Values();
+                MemoryService.Write(hProc, new IntPtr(SpawnService.RemoveEnemiesr106Address), removeEnemiesValues, removeEnemiesValues.Length, out _);
 
                 if (!_InjecaoFeita)
                 {

@@ -18,6 +18,7 @@ namespace Luisre4.Services
         public const long SwapperAddress = 0x006F404C;
         public const long IgnoreDoorAddress = 0x0609ABFE;
         public const long StageNumberAddress = 0x03404B5C;
+        public const long RemoveEnemiesr106Address = 0x0074A300;
 
         private static readonly JsonSerializerOptions SerializerOptions = new()
         {
@@ -114,13 +115,12 @@ namespace Luisre4.Services
             }
             return LoadJsonList(fileName);
         }
-
+        // Pular a injeção do r113 se o capitulo não for o 2-2 para evitar que a Ashley apareça antes
         public static List<SpawnAddress> FilterByCapNumber(List<SpawnAddress> lista, byte capNumber)
         {
             List<SpawnAddress> listaFiltrada = [];
             foreach (var addr in lista)
             {
-                // Pular a injeção do r113 se o capitulo não for o 2-2 para evitar que a Ashley apareça antes
                 if (addr.Label == "r113" && capNumber >= 0x00 && capNumber <= 0x03)
                 {
                     continue;
@@ -129,21 +129,24 @@ namespace Luisre4.Services
             }
             return listaFiltrada;
         }
-        
+        // Trocar o Luis pela Ashley no r30c (5-1) e r333
         public static byte[] GetSwapperValues(byte capNumber, ushort stageNumber)
         {
-            // Trocar o Luis pela Ashley no r30c (5-1) e r333
             if (capNumber == 0x0E || stageNumber == 0x0333)
             {
                 return [0x74, 0x19];
             }
             return [0xEB, 0x0E];
         }
-        
         // Permite avançar de fase sem Ashley por perto
         public static byte[] GetIgnoreDoorValues()
         {
             return [0xE9, 0xBE, 0x00, 0x00, 0x00, 0x90];
+        }
+        // Eliminar o gatilho para inserir o Luis no r106
+        public static byte[] GetRemoveEnemiesr106Values()
+        {
+            return [0x90, 0x90, 0x90, 0x90, 0x90];
         }
 
         // Valores originais do jogo para restaurar ao cancelar
@@ -155,14 +158,19 @@ namespace Luisre4.Services
         {
             return [0x0F, 0x85, 0xBD, 0x00, 0x00, 0x00];
         }
+        public static byte[] GetRemoveEnemiesr106OriginalValues()
+        {
+            return [0xE8, 0xC8, 0xE0, 0xCB, 0xFF];
+        }
 
         public static void RestoreOriginalValues(IntPtr hProc)
         {
             byte[] swapperOriginal = GetSwapperOriginalValues();
             MemoryService.Write(hProc, new IntPtr(SwapperAddress), swapperOriginal, swapperOriginal.Length, out _);
-
             byte[] ignoreDoorOriginal = GetIgnoreDoorOriginalValues();
             MemoryService.Write(hProc, new IntPtr(IgnoreDoorAddress), ignoreDoorOriginal, ignoreDoorOriginal.Length, out _);
+            byte[] removeEnemiesOriginal = GetRemoveEnemiesr106OriginalValues();
+            MemoryService.Write(hProc, new IntPtr(RemoveEnemiesr106Address), removeEnemiesOriginal, removeEnemiesOriginal.Length, out _);
         }
 
         private sealed class JsonAddress
