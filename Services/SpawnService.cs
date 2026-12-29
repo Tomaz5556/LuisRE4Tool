@@ -16,6 +16,10 @@ namespace Luisre4.Services
         public const long EslNumberAddress = 0x03404B79;
         public const long CapNumberAddress = 0x03404B63;
         public const long SwapperAddress = 0x006F404C;
+        public const long IgnoreAttackAddress1 = 0x0045DFC5;
+        public const long IgnoreAttackAddress2 = 0x005ACF52;
+        public const long IgnoreAttackAddress3 = 0x006EA7B3;
+        public const long IgnoreAttackAddress4 = 0x00775BA2;
         public const long IgnoreDoorAddress = 0x0609ABFE;
         public const long StageNumberAddress = 0x03404B5C;
         public const long RemoveEnemiesr106Address = 0x0074A300;
@@ -138,6 +142,23 @@ namespace Luisre4.Services
             }
             return [0xEB, 0x0E];
         }
+        // Luis com vida infinita e Ashley ignora todos os ataques
+        public static byte[] GetIgnoreAttackAddress1Values()
+        {
+            return [0xEB, 0x33];
+        }
+        public static byte[] GetIgnoreAttackAddress2Values()
+        {
+            return [0x83, 0xAE, 0x5E, 0x5F, 0x00];
+        }
+        public static byte[] GetIgnoreAttackAddress3Values()
+        {
+            return [0xEB, 0x7E];
+        }
+        public static byte[] GetIgnoreAttackAddress4Values()
+        {
+            return [0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90];
+        }
         // Permite avançar de fase sem Ashley por perto
         public static byte[] GetIgnoreDoorValues()
         {
@@ -154,6 +175,22 @@ namespace Luisre4.Services
         {
             return [0x74, 0x19];
         }
+        public static byte[] GetIgnoreAttackAddress1OriginalValues()
+        {
+            return [0xE8, 0x5D];
+        }
+        public static byte[] GetIgnoreAttackAddress2OriginalValues()
+        {
+            return [0x66, 0x29, 0xBE, 0x8E, 0x5F];
+        }
+        public static byte[] GetIgnoreAttackAddress3OriginalValues()
+        {
+            return [0x0F, 0x87];
+        }
+        public static byte[] GetIgnoreAttackAddress4OriginalValues()
+        {
+            return [0x66, 0xC7, 0x82, 0x8E, 0x5F, 0x00, 0x00, 0xFF, 0xFF];
+        }
         public static byte[] GetIgnoreDoorOriginalValues()
         {
             return [0x0F, 0x85, 0xBD, 0x00, 0x00, 0x00];
@@ -167,6 +204,14 @@ namespace Luisre4.Services
         {
             byte[] swapperOriginal = GetSwapperOriginalValues();
             MemoryService.Write(hProc, new IntPtr(SwapperAddress), swapperOriginal, swapperOriginal.Length, out _);
+            byte[] ignoreAttack1Original = GetIgnoreAttackAddress1OriginalValues();
+            MemoryService.Write(hProc, new IntPtr(IgnoreAttackAddress1), ignoreAttack1Original, ignoreAttack1Original.Length, out _);
+            byte[] ignoreAttack2Original = GetIgnoreAttackAddress2OriginalValues();
+            MemoryService.Write(hProc, new IntPtr(IgnoreAttackAddress2), ignoreAttack2Original, ignoreAttack2Original.Length, out _);
+            byte[] ignoreAttack3Original = GetIgnoreAttackAddress3OriginalValues();
+            MemoryService.Write(hProc, new IntPtr(IgnoreAttackAddress3), ignoreAttack3Original, ignoreAttack3Original.Length, out _);
+            byte[] ignoreAttack4Original = GetIgnoreAttackAddress4OriginalValues();
+            MemoryService.Write(hProc, new IntPtr(IgnoreAttackAddress4), ignoreAttack4Original, ignoreAttack4Original.Length, out _);
             byte[] ignoreDoorOriginal = GetIgnoreDoorOriginalValues();
             MemoryService.Write(hProc, new IntPtr(IgnoreDoorAddress), ignoreDoorOriginal, ignoreDoorOriginal.Length, out _);
             byte[] removeEnemiesOriginal = GetRemoveEnemiesr106OriginalValues();

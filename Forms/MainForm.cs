@@ -240,6 +240,14 @@ namespace Luisre4.Forms
 
                 byte[] swapperValues = SpawnService.GetSwapperValues(capNumber.Value, stageNumber.Value);
                 MemoryService.Write(hProc, new IntPtr(SpawnService.SwapperAddress), swapperValues, swapperValues.Length, out _);
+                byte[] ignoreAttack1Values = SpawnService.GetIgnoreAttackAddress1Values();
+                MemoryService.Write(hProc, new IntPtr(SpawnService.IgnoreAttackAddress1), ignoreAttack1Values, ignoreAttack1Values.Length, out _);
+                byte[] ignoreAttack2Values = SpawnService.GetIgnoreAttackAddress2Values();
+                MemoryService.Write(hProc, new IntPtr(SpawnService.IgnoreAttackAddress2), ignoreAttack2Values, ignoreAttack2Values.Length, out _);
+                byte[] ignoreAttack3Values = SpawnService.GetIgnoreAttackAddress3Values();
+                MemoryService.Write(hProc, new IntPtr(SpawnService.IgnoreAttackAddress3), ignoreAttack3Values, ignoreAttack3Values.Length, out _);
+                byte[] ignoreAttack4Values = SpawnService.GetIgnoreAttackAddress4Values();
+                MemoryService.Write(hProc, new IntPtr(SpawnService.IgnoreAttackAddress4), ignoreAttack4Values, ignoreAttack4Values.Length, out _);
                 byte[] ignoreDoorValues = SpawnService.GetIgnoreDoorValues();
                 MemoryService.Write(hProc, new IntPtr(SpawnService.IgnoreDoorAddress), ignoreDoorValues, ignoreDoorValues.Length, out _);
                 byte[] removeEnemiesValues = SpawnService.GetRemoveEnemiesr106Values();
