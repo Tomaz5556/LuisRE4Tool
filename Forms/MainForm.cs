@@ -206,12 +206,20 @@ namespace Luisre4.Forms
 
             if (!MemoryService.TryGetGameProcessId(processName, out int pid))
             {
+                _monitorTimer.Stop();
+                btnInjetar.Enabled = true;
+                btnCancelar.Enabled = false;
+                _InjecaoFeita = false;
                 return;
             }
 
             IntPtr hProc = MemoryService.Open(MemoryService.ProcessAllAccess, false, pid);
             if (hProc == IntPtr.Zero)
             {
+                _monitorTimer.Stop();
+                btnInjetar.Enabled = true;
+                btnCancelar.Enabled = false;
+                _InjecaoFeita = false;
                 return;
             }
 
